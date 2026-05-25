@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Theory of Gains</title>
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Theory of Gains">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root{
+    --bg:#0f1115; --surface:#1a1e26; --surface2:#232934; --line:#2c333f;
+    --text:#eef1f5; --muted:#9aa4b2; --accent:#6ee7b7;
+    --d1:#f59e0b; --d2:#ef4444; --d3:#3b82f6; --d4:#a855f7;
+    --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  body{padding-bottom:calc(72px + var(--safe-bot));}
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:560px; margin:0 auto; padding:0 16px;}
+  header.top{position:sticky; top:0; z-index:10; background:linear-gradient(180deg,var(--bg) 70%,rgba(15,17,21,0));
+    padding-top:calc(12px + var(--safe-top)); padding-bottom:8px;}
+  .brand{display:flex; align-items:baseline; gap:10px;}
+  .brand h1{font-size:20px; letter-spacing:.5px; margin:0; font-weight:800;}
+  .brand .sub{color:var(--muted); font-size:13px;}
+  .view{display:none; padding-top:6px;}
+  .view.active{display:block; animation:f .18s ease;}
+  @keyframes f{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; margin:12px 0;}
+  .row{display:flex; align-items:center; gap:12px;}
+  .between{justify-content:space-between;}
+  .muted{color:var(--muted);}
+  .tiny{font-size:12px;}
+  .pill{display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.5px;}
+
+  /* Today */
+  .datebar{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:6px 0 2px;}
+  .navbtn{width:44px; height:44px; border-radius:12px; background:var(--surface2); border:1px solid var(--line);
+    color:var(--text); font-size:20px; display:flex; align-items:center; justify-content:center;}
+  .navbtn:active{background:var(--line);}
+  .datebar .d{flex:1; text-align:center;}
+  .datebar .d .big{font-size:17px; font-weight:700;}
+  .datebar .d .sm{font-size:12px; color:var(--muted);}
+  .today-hero{padding:20px 18px;}
+  .today-hero .tag{font-size:13px; color:var(--muted); letter-spacing:1px; text-transform:uppercase;}
+  .today-hero .lift{font-size:30px; font-weight:800; margin:6px 0 2px;}
+  .today-hero .meta{font-size:14px; color:var(--muted);}
+  .today-hero .go{margin-top:14px; display:inline-flex; align-items:center; gap:8px; background:var(--accent);
+    color:#06281d; font-weight:800; padding:12px 16px; border-radius:12px; font-size:15px;}
+  .restbox{padding:26px 18px; text-align:center;}
+  .restbox .r{font-size:22px; font-weight:800;}
+  .weekstrip{display:flex; gap:6px; margin-top:4px;}
+  .wd{flex:1; text-align:center; padding:10px 0; border-radius:12px; background:var(--surface);
+    border:1px solid var(--line); font-size:12px;}
+  .wd .n{font-size:11px; color:var(--muted);}
+  .wd .v{margin-top:3px; font-weight:700; font-size:13px;}
+  .wd.train{cursor:pointer;}
+  .wd.rest .v{color:var(--muted); font-weight:500;}
+  .wd.cur{outline:2px solid var(--accent); outline-offset:-2px;}
+
+  /* Program grid */
+  .volhead{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0;}
+  .volhead .vt{font-size:20px; font-weight:800;}
+  .grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+  .gcell{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 8px; min-height:74px;
+    display:flex; flex-direction:column; justify-content:space-between;}
+  .gcell .lab{font-size:11px; color:var(--muted); font-weight:700;}
+  .gcell .nm{font-size:13px; font-weight:700; line-height:1.15;}
+  .gcell.cur{outline:2px solid var(--accent); outline-offset:-2px;}
+  .gridhdr{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:4px;}
+  .gridhdr div{text-align:center; font-size:11px; color:var(--muted); font-weight:700;}
+  .weeknote{font-size:12px; color:var(--muted); margin-top:10px;}
+  .vpick{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+  .vchip{padding:7px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--line); font-size:13px; font-weight:700;}
+  .vchip.cur{background:var(--accent); color:#06281d; border-color:var(--accent);}
+
+  /* Detail */
+  .detail-head{display:flex; align-items:center; gap:12px; margin:6px 0 2px;}
+  .backb{width:40px; height:40px; border-radius:10px; background:var(--surface2); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:18px;}
+  .detail-title .t{font-size:20px; font-weight:800; line-height:1.1;}
+  .detail-title .s{font-size:13px; color:var(--muted);}
+  .block{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; margin:10px 0;}
+  .block .bhead{display:flex; align-items:center; gap:10px;}
+  .lbadge{min-width:34px; height:30px; padding:0 8px; border-radius:8px; background:var(--surface2); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px;}
+  .block .cat{font-weight:700; font-size:15px; flex:1; line-height:1.15;}
+  .ssTag{font-size:11px; font-weight:700; color:#06281d; background:var(--accent); padding:2px 7px; border-radius:999px;}
+  .scheme{margin:10px 0 6px; font-size:14px; color:var(--text); font-weight:700; display:flex; flex-wrap:wrap; gap:8px;}
+  .scheme .x{color:var(--muted); font-weight:600;}
+  .exs{margin-top:6px;}
+  .ex{display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line);}
+  .ex:first-child{border-top:0;}
+  .ex .name{flex:1; font-size:14px;}
+  .ex .primary{font-weight:700;}
+  .ex .or{font-size:11px; color:var(--muted); margin-right:4px;}
+  .play{display:inline-flex; align-items:center; gap:6px; background:#ff0033; color:#fff; font-weight:700; font-size:12px;
+    padding:7px 10px; border-radius:9px; white-space:nowrap;}
+  .play.off{background:var(--surface2); color:var(--muted);}
+  .notetoggle{margin-top:10px; font-size:13px; color:var(--accent); font-weight:700;}
+  .note{display:none; margin-top:8px; padding:10px 12px; background:var(--surface2); border-radius:10px;
+    font-size:13px; color:#cfd6e0; white-space:pre-wrap; line-height:1.5;}
+  .note.show{display:block;}
+  .collap{margin:10px 0;}
+  .collap summary{cursor:pointer; font-weight:700; font-size:14px; color:var(--muted); list-style:none;}
+  .collap summary::-webkit-details-marker{display:none;}
+  .collap .body{margin-top:8px; font-size:13px; color:#cfd6e0; line-height:1.5;}
+  .wctext{white-space:pre-wrap; font-size:13px; color:#cfd6e0; line-height:1.5; margin-bottom:8px;}
+  /* superset grouping */
+  .ssgroup{border-left:5px solid var(--gc); background:rgba(255,255,255,.035); border-radius:14px; padding:4px 8px 4px; margin:14px 0;}
+  .ssgroup-head{font-size:11px; font-weight:800; letter-spacing:.6px; color:var(--gc); padding:8px 6px 2px;}
+  .ssgroup .block{margin:8px 2px; border-left:none;}
+  .block.gcolored{border-left:5px solid var(--gc);}
+
+  /* Bottom nav */
+  nav.tabs{position:fixed; left:0; right:0; bottom:0; z-index:20; background:rgba(20,24,30,.94);
+    backdrop-filter:saturate(160%) blur(10px); border-top:1px solid var(--line);
+    padding-bottom:var(--safe-bot); display:flex;}
+  nav.tabs button{flex:1; background:none; border:0; color:var(--muted); padding:10px 0 8px; font-size:11px; font-weight:700;}
+  nav.tabs button .i{display:block; font-size:20px; line-height:1; margin-bottom:3px;}
+  nav.tabs button.on{color:var(--accent);}
+  .center{text-align:center;}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="brand"><h1>Theory of Gains</h1><span class="sub" id="brandsub"></span></div></div></header>
+
+<main class="wrap">
+  <!-- TODAY -->
+  <section id="v-today" class="view active">
+    <div class="datebar">
+      <button class="navbtn" id="dprev">‹</button>
+      <div class="d"><div class="big" id="dlabel">Today</div><div class="sm" id="ddate"></div></div>
+      <button class="navbtn" id="dnext">›</button>
+    </div>
+    <div id="todaycard"></div>
+    <div class="card">
+      <div class="tiny muted" style="margin-bottom:8px;">THIS WEEK</div>
+      <div class="weekstrip" id="weekstrip"></div>
+    </div>
+  </section>
+
+  <!-- PROGRAM -->
+  <section id="v-prog" class="view">
+    <div class="volhead">
+      <button class="navbtn" id="vprev">‹</button>
+      <div class="vt" id="voltitle">Volume</div>
+      <button class="navbtn" id="vnext">›</button>
+    </div>
+    <div class="gridhdr"><div>DAY 1</div><div>DAY 2</div><div>DAY 3</div><div>DAY 4</div></div>
+    <div class="grid" id="volgrid"></div>
+    <div class="weeknote" id="weeknote"></div>
+    <div class="card">
+      <div class="tiny muted" style="margin-bottom:8px;">JUMP TO VOLUME</div>
+      <div class="vpick" id="vpick"></div>
+    </div>
+  </section>
+
+  <!-- DETAIL -->
+  <section id="v-detail" class="view">
+    <div class="detail-head">
+      <button class="backb" id="dback">‹</button>
+      <div class="detail-title"><div class="t" id="dt-title">Workout</div><div class="s" id="dt-sub"></div></div>
+    </div>
+    <div id="detailbody"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="v-set" class="view">
+    <div class="card">
+      <div style="font-weight:800; font-size:17px; margin-bottom:6px;">Where you are now</div>
+      <div class="muted tiny" style="margin-bottom:12px;">The app figures out each day's workout from the calendar. If you ever drift, set this week to match where you actually are.</div>
+      <div class="row" style="gap:10px; flex-wrap:wrap;">
+        <label class="tiny muted">Volume
+          <select id="setVol" style="display:block; margin-top:4px; background:var(--surface2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px;"></select>
+        </label>
+        <label class="tiny muted">Week
+          <select id="setWeek" style="display:block; margin-top:4px; background:var(--surface2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px;">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+          </select>
+        </label>
+      </div>
+      <button id="setApply" style="margin-top:14px; background:var(--accent); color:#06281d; font-weight:800; border:0; border-radius:10px; padding:12px 16px; font-size:15px;">Set this week to that</button>
+      <div id="setMsg" class="tiny" style="margin-top:10px; color:var(--accent);"></div>
+      <button id="setReset" class="tiny" style="margin-top:14px; background:none; border:0; color:var(--muted); text-decoration:underline;">Reset to default (Vol 34 this week)</button>
+    </div>
+    <div class="card tiny muted">
+      Calendar map: Mon = Day 1 (Squat), Tue = Day 2 (Bench), Thu = Day 3 (Deadlift), Fri = Day 4 (Overhead Press). Wed, Sat, Sun are rest. After Volume 77 the rotation loops back to 34.
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-go="today" class="on"><span class="i">●</span>Today</button>
+  <button data-go="prog"><span class="i">▦</span>Program</button>
+  <button data-go="set"><span class="i">⚙</span>Settings</button>
+</nav>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  const R = window.RISE;
+  const DAYNAME = {1:'Squat',2:'Bench',3:'Deadlift',4:'Overhead Press'};
+  const DAYCOLOR = {1:'var(--d1)',2:'var(--d2)',3:'var(--d3)',4:'var(--d4)'};
+  const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const NVOL = R.volumes.length;            // kept volumes (26)
+  const NSLOT = NVOL*4;                      // week-slots in the rotation
+  const VIDX = {}; R.volumes.forEach(function(v,i){ VIDX[v]=i; });
+
+  // ---- anchor (with optional localStorage override) ----
+  function getAnchor(){
+    try{ const o=JSON.parse(localStorage.getItem('rise_anchor')); if(o&&o.monday) return o; }catch(e){}
+    return R.anchor;
+  }
+  function parseISO(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+  function mondayOf(date){ const x=new Date(date.getFullYear(),date.getMonth(),date.getDate()); const off=(x.getDay()+6)%7; x.setDate(x.getDate()-off); return x; }
+  function weeksBetween(date){ const a=mondayOf(parseISO(getAnchor().monday)); const b=mondayOf(date); return Math.round((b-a)/(7*86400000)); }
+
+  function assignmentFor(date){
+    const A=getAnchor();
+    const dayNum=R.weekdayToDay[String(date.getDay())] || null;
+    const anchorIdx=(VIDX[A.volume]!=null)?VIDX[A.volume]:0;
+    const total=anchorIdx*4 + (A.week-1) + weeksBetween(date);
+    const t=((total % NSLOT)+NSLOT)%NSLOT;
+    const volume=R.volumes[Math.floor(t/4)];
+    const week=(t%4)+1;
+    return { rest: !dayNum, day: dayNum, week, volume };
+  }
+  function routine(volume,day){ return R.routines[volume+'-'+day]; }
+
+  // ---- state ----
+  let viewDate = new Date();   // the date shown in Today
+  let progVol = null;          // volume shown in Program
+  let lastTab = 'today';
+
+  // ---- helpers ----
+  function el(tag,cls,html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+  function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function sameDay(a,b){ return a.toDateString()===b.toDateString(); }
+  function fmtDate(d){ return d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}); }
+  function schemeText(b){
+    const parts=[];
+    if(b.sets!=null && b.reps!=null) parts.push('<b>'+b.sets+' &times; '+esc(String(b.reps))+'</b>');
+    else if(b.reps!=null) parts.push('<b>'+esc(String(b.reps))+'</b>');
+    else if(b.sets!=null) parts.push('<b>'+b.sets+' sets</b>');
+    if(b.per_side) parts.push('<span class="x">/ side</span>');
+    if(b.each_direction) parts.push('<span class="x">/ direction</span>');
+    if(b.rpe!=null) parts.push('<span class="x">@ RPE '+esc(String(b.rpe))+'</span>');
+    if(b.rest) parts.push('<span class="x">rest '+esc(String(b.rest))+'</span>');
+    return parts.join(' ');
+  }
+
+  // ---- TODAY view ----
+  function renderToday(){
+    const isToday=sameDay(viewDate,new Date());
+    document.getElementById('dlabel').textContent = isToday?'Today':WD[viewDate.getDay()];
+    document.getElementById('ddate').textContent = fmtDate(viewDate);
+    const a=assignmentFor(viewDate);
+    const host=document.getElementById('todaycard');
+    host.innerHTML='';
+    if(a.rest){
+      const c=el('div','card restbox');
+      c.innerHTML='<div class="r">Rest day</div><div class="muted" style="margin-top:6px;">No session assigned. Tap Program to pick any workout.</div>';
+      host.appendChild(c);
+    } else {
+      const rt=routine(a.volume,a.day);
+      const c=el('div','card today-hero');
+      c.style.borderLeft='4px solid '+DAYCOLOR[a.day];
+      c.innerHTML =
+        '<div class="tag">Volume '+a.volume+' &middot; W'+a.week+'D'+a.day+'</div>'+
+        '<div class="lift">'+DAYNAME[a.day]+'</div>'+
+        '<div class="meta">'+(rt?rt.blocks.length:0)+' blocks &middot; tap to open</div>'+
+        '<div class="go">Start workout &nbsp;&rsaquo;</div>';
+      c.onclick=function(){ openDetail(a.volume,a.day,a.week); };
+      host.appendChild(c);
+    }
+    // week strip (Mon..Sun of viewDate's week)
+    const strip=document.getElementById('weekstrip'); strip.innerHTML='';
+    const mon=mondayOf(viewDate);
+    for(let i=0;i<7;i++){
+      const d=new Date(mon); d.setDate(mon.getDate()+i);
+      const aa=assignmentFor(d);
+      const cell=el('div','wd '+(aa.rest?'rest':'train'));
+      if(sameDay(d,viewDate)) cell.classList.add('cur');
+      cell.innerHTML='<div class="n">'+WD[d.getDay()]+'</div><div class="v"></div>';
+      if(aa.rest){ cell.querySelector('.v').textContent='rest'; }
+      else { cell.querySelector('.v').textContent=DAYNAME[aa.day]; cell.style.borderTop='3px solid '+DAYCOLOR[aa.day]; }
+      cell.onclick=function(){ viewDate=new Date(d); renderToday(); };
+      strip.appendChild(cell);
+    }
+  }
+  document.getElementById('dprev').onclick=function(){ viewDate.setDate(viewDate.getDate()-1); viewDate=new Date(viewDate); renderToday(); };
+  document.getElementById('dnext').onclick=function(){ viewDate.setDate(viewDate.getDate()+1); viewDate=new Date(viewDate); renderToday(); };
+
+  // ---- PROGRAM view ----
+  function curVolumeForToday(){ const a=assignmentFor(new Date()); return a.rest? assignmentFor(nextTrain(new Date())).volume : a.volume; }
+  function nextTrain(d){ const x=new Date(d); for(let i=0;i<7;i++){ if(!assignmentFor(x).rest) return x; x.setDate(x.getDate()+1);} return d; }
+  function renderProg(){
+    if(progVol==null) progVol=curVolumeForToday();
+    document.getElementById('voltitle').textContent='Volume '+progVol;
+    const grid=document.getElementById('volgrid'); grid.innerHTML='';
+    const todayA=assignmentFor(new Date());
+    for(let w=1; w<=4; w++){
+      for(let day=1; day<=4; day++){
+        const rt=routine(progVol,day);
+        const cell=el('div','gcell');
+        cell.style.borderLeft='3px solid '+DAYCOLOR[day];
+        cell.innerHTML='<div class="lab">W'+w+'D'+day+'</div><div class="nm">'+DAYNAME[day]+'</div>';
+        if(!todayA.rest && todayA.volume===progVol && todayA.week===w && todayA.day===day) cell.classList.add('cur');
+        cell.onclick=function(){ openDetail(progVol,day,w); };
+        grid.appendChild(cell);
+      }
+    }
+    document.getElementById('weeknote').textContent='All four weeks of a volume share the same exercises; the load goes up week to week (add weight or a rep). W1 is your lightest, W4 your heaviest.';
+    // volume picker
+    const vp=document.getElementById('vpick'); vp.innerHTML='';
+    R.volumes.forEach(function(v){
+      const c=el('div','vchip'+(v===progVol?' cur':'')); c.textContent=v;
+      c.onclick=function(){ progVol=v; renderProg(); window.scrollTo(0,0); };
+      vp.appendChild(c);
+    });
+  }
+  document.getElementById('vprev').onclick=function(){ var i=R.volumes.indexOf(progVol); i=(i-1+R.volumes.length)%R.volumes.length; progVol=R.volumes[i]; renderProg(); };
+  document.getElementById('vnext').onclick=function(){ var i=R.volumes.indexOf(progVol); i=(i+1)%R.volumes.length; progVol=R.volumes[i]; renderProg(); };
+
+  // ---- DETAIL view ----
+  const PALETTE=['#f59e0b','#ef4444','#3b82f6','#a855f7','#10b981','#ec4899','#22d3ee','#eab308'];
+  function exRow(e,i,showOr){
+    const r=el('div','ex');
+    const nm=el('div','name '+(i===0?'primary':''));
+    nm.innerHTML=(showOr&&i>0?'<span class="or">OR</span>':'')+esc(e.name);
+    r.appendChild(nm);
+    if(e.video){ const a=el('a','play'); a.href=e.video; a.target='_blank'; a.rel='noopener'; a.innerHTML='&#9654; video'; r.appendChild(a); }
+    else { const a=el('span','play off'); a.textContent='no video'; r.appendChild(a); }
+    return r;
+  }
+  function renderWC(title, wc){
+    const hasText = wc && wc.text && wc.text.trim();
+    const hasEx = wc && wc.exercises && wc.exercises.length;
+    if(!hasText && !hasEx) return null;
+    const d=el('details','collap wc');
+    const sum=el('summary'); sum.textContent=title+(hasEx?(' · '+wc.exercises.length+' moves'):'');
+    d.appendChild(sum);
+    const bodyEl=el('div','body');
+    if(hasText){ const p=el('div','wctext'); p.textContent=wc.text; bodyEl.appendChild(p); }
+    if(hasEx){ const exs=el('div','exs'); wc.exercises.forEach(function(e){ exs.appendChild(exRow(e,1,false)); }); bodyEl.appendChild(exs); }
+    d.appendChild(bodyEl);
+    return d;
+  }
+  function blockCard(b,color){
+    const card=el('div','block gcolored'); card.style.setProperty('--gc',color);
+    const head=el('div','bhead');
+    const badge=el('div','lbadge'); badge.textContent=b.label; badge.style.background=color; badge.style.color='#0b0d10'; badge.style.borderColor=color;
+    const cat=el('div','cat'); cat.textContent=b.name;
+    head.appendChild(badge); head.appendChild(cat); card.appendChild(head);
+    const sc=schemeText(b); if(sc){ const s=el('div','scheme'); s.innerHTML=sc; card.appendChild(s); }
+    const exs=el('div','exs');
+    b.exercises.forEach(function(e,i){ exs.appendChild(exRow(e,i,true)); });
+    card.appendChild(exs);
+    if(b.note && b.note.trim()){
+      const t=el('div','notetoggle'); t.textContent='Coach notes & cues';
+      const n=el('div','note'); n.textContent=b.note;
+      t.onclick=function(){ n.classList.toggle('show'); };
+      card.appendChild(t); card.appendChild(n);
+    }
+    return card;
+  }
+  function openDetail(volume,day,week){
+    const rt=routine(volume,day);
+    document.getElementById('dt-title').textContent=DAYNAME[day];
+    document.getElementById('dt-sub').textContent='Volume '+volume+'  ·  W'+(week||1)+'D'+day;
+    const body=document.getElementById('detailbody'); body.innerHTML='';
+    if(!rt){ body.appendChild(el('div','card','No data for this day.')); show('detail'); return; }
+    const w=renderWC('Warm-up', rt.warmup); if(w) body.appendChild(w);
+    // group blocks by label letter (B1+B2 = one superset group, shared color)
+    const groups=[];
+    rt.blocks.forEach(function(b){
+      const letter=String(b.label).replace(/[0-9]+$/,'');
+      let g=groups.length?groups[groups.length-1]:null;
+      if(!g || g.letter!==letter){ g={letter:letter, blocks:[]}; groups.push(g); }
+      g.blocks.push(b);
+    });
+    groups.forEach(function(g,gi){
+      const color=PALETTE[gi%PALETTE.length];
+      if(g.blocks.length>1){
+        const cont=el('div','ssgroup'); cont.style.setProperty('--gc',color);
+        const h=el('div','ssgroup-head'); h.textContent='SUPERSET '+g.letter+'  ·  alternate sets'; cont.appendChild(h);
+        g.blocks.forEach(function(b){ cont.appendChild(blockCard(b,color)); });
+        body.appendChild(cont);
+      } else {
+        body.appendChild(blockCard(g.blocks[0],color));
+      }
+    });
+    const cd=renderWC('Cooldown', rt.cooldown); if(cd) body.appendChild(cd);
+    show('detail'); window.scrollTo(0,0);
+  }
+  document.getElementById('dback').onclick=function(){ show(lastTab); };
+
+  // ---- nav ----
+  function show(which){
+    ['today','prog','detail','set'].forEach(function(v){
+      document.getElementById('v-'+v).classList.toggle('active', v===which);
+    });
+    if(which!=='detail') lastTab=which;
+    document.querySelectorAll('nav.tabs button').forEach(function(btn){
+      btn.classList.toggle('on', btn.dataset.go===which);
+    });
+    if(which==='today') renderToday();
+    if(which==='prog') renderProg();
+  }
+  document.querySelectorAll('nav.tabs button').forEach(function(btn){
+    btn.onclick=function(){ if(btn.dataset.go==='prog'){ progVol=null; } show(btn.dataset.go); window.scrollTo(0,0); };
+  });
+
+  // ---- settings ----
+  (function initSettings(){
+    const sv=document.getElementById('setVol');
+    R.volumes.forEach(function(v){ const o=document.createElement('option'); o.value=v; o.textContent=v; sv.appendChild(o); });
+    const a=assignmentFor(new Date());
+    sv.value = a.rest?34:a.volume; document.getElementById('setWeek').value = a.rest?1:a.week;
+    document.getElementById('setApply').onclick=function(){
+      const vol=+sv.value, wk=+document.getElementById('setWeek').value;
+      const mon=mondayOf(new Date());
+      const iso=mon.getFullYear()+'-'+String(mon.getMonth()+1).padStart(2,'0')+'-'+String(mon.getDate()).padStart(2,'0');
+      localStorage.setItem('rise_anchor', JSON.stringify({volume:vol,week:wk,monday:iso}));
+      document.getElementById('setMsg').textContent='Set. This week is now Volume '+vol+', Week '+wk+'.';
+      renderToday();
+    };
+    document.getElementById('setReset').onclick=function(){
+      localStorage.removeItem('rise_anchor');
+      document.getElementById('setMsg').textContent='Reset to default.';
+      renderToday();
+    };
+  })();
+
+  document.getElementById('brandsub').textContent='Vol '+R.volumes[0]+'–'+R.volumes[R.volumes.length-1];
+
+  // ---- service worker ----
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+
+  renderToday();
+})();
+</script>
+</body>
+</html>
